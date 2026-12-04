@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play the Training Castle · Dr. Creep in Zig</title>
+<meta name="description" content="Play the Training Castle in your browser: a Dr. Creep-style game written from scratch in Zig, with nothing to download.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../theme.css">
+<style>
+.page { max-width: 58rem; margin: 0 auto; padding: 28px 16px 80px; display: flex; flex-direction: column; gap: 28px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.head { display: flex; flex-direction: column; gap: 10px; padding-bottom: 18px; border-bottom: 4px solid var(--accent); }
+.head h1 { margin: 0; font: 400 clamp(2rem, 6vw, 3.4rem)/1.02 var(--display); color: var(--accent); }
+.head p { margin: 0; max-width: 62ch; }
+.keys { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; font-size: .95rem; }
+.keys dt { white-space: nowrap; }
+.keys dd { margin: 0; }
+kbd { font: 600 .8rem/1 var(--mono); background: var(--code-bg); border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; padding: 2px 6px; color: var(--code-ink); }
+section h2 { font: 400 1.2rem/1.15 var(--display); margin: 0 0 10px; }
+section p { max-width: 68ch; margin: 0 0 .8em; }
+footer { font: .8rem/1.6 var(--mono); color: var(--ink-soft); border-top: 1px solid var(--rule); padding-top: 18px; }
+</style>
+<body>
+<div class="page">
+  <div class="top">
+    <nav class="site-nav" aria-label="Site"><a href="../">Home</a><a href="../tutorial/">Tutorial</a><a href="./" aria-current="page">Play</a><a href="../game/">Play the 1984 disk</a></nav>
+    <nav class="site-nav"><a href="https://github.com/alecf/dr-creep-in-zig">Source on GitHub</a></nav>
+  </div>
+
+  <header class="head">
+    <span class="brand-top">The Castles of Dr. Creep</span>
+    <h1>The Training Castle</h1>
+    <p>Twenty rooms of doors, keys, lightning, mummies and ray guns, for one player or two. This is the game the <a href="../tutorial/">tutorial</a> builds: every line is Zig, written from scratch, with its own castle and art, following the 1984 game's rules. Nothing to download and no disk needed.</p>
+  </header>
+
+  <section class="play" aria-label="The game">
+    <div class="crt">
+      <canvas id="screen" width="384" height="272" tabindex="0" aria-label="Game screen"></canvas>
+      <button class="power" type="button" id="power">Power on</button>
+    </div>
+    <p class="play-status" id="status">Off</p>
+    <div class="touch" id="touch"></div>
+  </section>
+
+  <section>
+    <dl class="keys">
+      <dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>Joystick 1</dd>
+      <dt><kbd>Space</kbd></dt><dd>Fire: start, ring a doorbell, throw a switch</dd>
+      <dt><kbd>I</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> + <kbd>Enter</kbd></dt><dd>Joystick 2 (fire with stick 2 on the title for a two-player game)</dd>
+      <dt><kbd>Esc</kbd></dt><dd>On the title: the menu (best times, unlimited lives, resume). On the castle map: save the game.</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Want the real thing?</h2>
+    <p>The <a href="../game/">1984 player</a> runs the original, unmodified game on this project's C64 emulator, written in Zig. The game is still under copyright, so this site doesn't host it: you load your own <code>.d64</code> disk image, and it stays in your browser.</p>
+  </section>
+
+  <footer>A tribute to The Castles of Dr. Creep (© 1984 Broderbund Software, by Ed Hobbs). The Training Castle's code, rooms, art and music are this project's own.</footer>
+</div>
+<script type="module">
+import { mountTouchpad } from "../touchpad.js";
+
+const canvas = document.getElementById("screen");
+const status = document.getElementById("status");
+const power = document.getElementById("power");
+mountTouchpad(document.getElementById("touch"), canvas, [{ label: "Esc", key: "Escape", code: "Escape", title: "Menu / save" }]);
+
+power.addEventListener("click", async () => {
+  power.disabled = true;
+  status.textContent = "Powering on…";
+  // The click is what lets the page make sound, so the speaker is made here.
+  let audio = null;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    try { audio = new AC({ sampleRate: 48000 }); } catch { audio = new AC(); }
+    audio.resume().catch(() => {});
+  } catch {}
+  try {
+    const { startComet } = await import("../tutorial/shell.js");
+    await startComet(canvas, { wasm: "../tutorial/play/ch11.wasm", status, audio });
+    power.remove();
+    canvas.focus();
+    status.textContent = "Running. Click the screen if the keys stop answering.";
+  } catch (err) {
+    power.disabled = false;
+    status.textContent = "The game didn't load. Reload the page and try again.";
+    console.error(err);
+  }
+});
+</script>
+</body>
+</html>

@@ -72,7 +72,10 @@ fire → fire (exit menu / start) → fire on castle map → walk left.
 
 - The disassembly is *generated* — never hand-edit `disasm/object.s`; fix
   `tools/dis6502.py`, `disasm/annotations.json`, or `tools/disassemble.sh`
-  and regenerate.
+  and regenerate. The generated files (`disasm/*.s`, `object.json`,
+  `creepload.json`) are gitignored and must never be committed: they are
+  the copyrighted engine. Only `annotations.json` is ours. The same goes
+  for anything from `extracted/`, `roms/` or frame dumps of the original.
 - When identifying a routine, cross-reference
   `reference/segrax-DrCreep/src/creep.cpp` (clone it if missing:
   `git clone https://github.com/segrax/DrCreep reference/segrax-DrCreep`).

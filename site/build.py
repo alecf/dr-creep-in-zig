@@ -15,6 +15,7 @@ import html
 import re
 import shutil
 import subprocess
+import zipfile
 import sys
 from pathlib import Path
 
@@ -83,9 +84,9 @@ def fix_links(md, chapter_files):
     def link(m):
         target = m.group(2)
         if target.startswith("downloads/"):
-            name = target[len("downloads/") :].removesuffix(".zip")
-            folders = "starter" if name == "starter" else name
-            return f"[{m.group(1)}]({REPO_TREE}{folders})"
+            # A real zip, made by make_downloads(); the link stays as written.
+            DOWNLOADS.add(target[len("downloads/") :].removesuffix(".zip"))
+            return m.group(0)
         if target.endswith("REFERENCE.md"):
             return f"[{m.group(1)}](#reference)"
         if target.startswith("../code/"):
@@ -203,6 +204,26 @@ def headings(h):
     return re.findall(r'<h2 id="([^"]+)">(.*?)</h2>', h)
 
 
+DOWNLOADS = set()  # checkpoint folders the chapters link as downloads/NAME.zip
+
+
+def make_downloads():
+    """downloads/NAME.zip for each linked checkpoint: the folder, with the
+    Comet 64 (machine/) beside it so its `../machine` dependency resolves.
+    Only files git tracks go in, so no build output does."""
+    (OUT / "downloads").mkdir(parents=True, exist_ok=True)
+    for name in sorted(DOWNLOADS):
+        with zipfile.ZipFile(OUT / "downloads" / f"{name}.zip", "w", zipfile.ZIP_DEFLATED) as z:
+            for folder in (name, "machine"):
+                tracked = subprocess.run(
+                    ["git", "ls-files", "-z", "--", folder], cwd=CODE, check=True, capture_output=True, text=True
+                ).stdout.split("\0")
+                if not any(tracked):
+                    sys.exit(f"downloads/{name}.zip: site/code/{folder}/ has no tracked files")
+                for rel in filter(None, tracked):
+                    z.write(CODE / rel, rel)
+
+
 def build_wasm(name):
     d = CODE / name
     if "--no-wasm" not in sys.argv:
@@ -240,6 +261,8 @@ def main():
         cp = meta.get("checkpoint", "starter")
         build_wasm(cp)
         views.append(dict(view=view, num=num, title=meta.get("title", f.stem), body=body, checkpoint=cp))
+
+    make_downloads()
 
     ref_meta, ref_text = front_matter((CODE / "machine" / "REFERENCE.md").read_text())
     ref_text = re.sub(r"\A# .*\n", "", ref_text)

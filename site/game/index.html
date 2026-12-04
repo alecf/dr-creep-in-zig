@@ -30,14 +30,14 @@ footer { font: .8rem/1.6 var(--mono); color: var(--ink-soft); border-top: 1px so
 <body>
 <div class="page">
   <div class="top">
-    <nav class="site-nav" aria-label="Site"><a href="../">Home</a><a href="../tutorial/">Tutorial</a><a href="./" aria-current="page">Play Dr. Creep</a></nav>
+    <nav class="site-nav" aria-label="Site"><a href="../">Home</a><a href="../tutorial/">Tutorial</a><a href="../play/">Play</a><a href="./" aria-current="page">Play the 1984 disk</a></nav>
     <nav class="site-nav"><a href="https://github.com/alecf/dr-creep-in-zig">Source on GitHub</a></nav>
   </div>
 
   <header class="head">
     <span class="brand-top">The Castles of</span>
     <h1>Play Dr. Creep</h1>
-    <p>The original 1984 game, byte for byte, running on this project's Zig emulation core compiled to WebAssembly.</p>
+    <p>The original 1984 game, byte for byte, running on this project's C64 emulator (written in Zig, compiled to WebAssembly). No disk? <a href="../play/">Play the Training Castle</a>, the all-Zig game from the tutorial.</p>
   </header>
 
   <section class="play" aria-label="The game">
@@ -52,6 +52,7 @@ footer { font: .8rem/1.6 var(--mono); color: var(--ink-soft); border-top: 1px so
     </div>
     <p class="play-status" id="status">Loading…</p>
     <button class="forget" id="forget" type="button">Forget the remembered disk</button>
+    <div class="touch" id="touch"></div>
   </section>
 
   <section>
@@ -66,5 +67,12 @@ footer { font: .8rem/1.6 var(--mono); color: var(--ink-soft); border-top: 1px so
   <footer>The Castles of Dr. Creep © 1984 Broderbund Software, by Ed Hobbs. No sound yet: SID audio is still on the roadmap.</footer>
 </div>
 <script type="module" src="creep.js"></script>
+<script type="module">
+import { mountTouchpad } from "../touchpad.js";
+mountTouchpad(document.getElementById("touch"), document.getElementById("screen"), [
+  { label: "Menu", key: "Escape", code: "Escape", title: "RUN/STOP: the menu" },
+  { label: "Return", key: "Enter", code: "Enter" },
+]);
+</script>
 </body>
 </html>
