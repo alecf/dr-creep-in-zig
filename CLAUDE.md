@@ -68,6 +68,15 @@ fire → fire (exit menu / start) → fire on castle map → walk left.
 | $B800 | per-castle save data (y files) |
 | $CC00 / $E000 | game screen RAM / bitmap (VIC bank 3) |
 
+## Pull requests
+
+- **Every PR gets a `/code-review` before it's merged.** Run it on the
+  PR's diff once the PR is open (and again after substantial new
+  pushes), fix or answer each finding, and say in the PR that the review
+  ran and what came of it. A PR without one isn't ready to merge.
+- CI (`.github/workflows/pages.yml`) runs `zig build test` and the full
+  site build on every PR; it must be green too.
+
 ## Working style for this repo
 
 - The disassembly is *generated* — never hand-edit `disasm/object.s`; fix
