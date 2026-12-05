@@ -6,7 +6,8 @@ knowledge for working in this repo.
 ## Build & verify
 
 ```
-zig build                 # builds creep-headless (Zig 0.16.x required)
+zig build                 # builds everything incl. the sokol app (Zig 0.16.x required;
+                          #   on Linux needs X11/GL headers: use `zig build headless`)
 zig build test            # core unit tests (CPU semantics, banking)
 ./tools/disassemble.sh    # regenerate disasm/ from extracted/ (idempotent)
 ```

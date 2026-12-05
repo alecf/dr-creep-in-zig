@@ -208,20 +208,25 @@ DOWNLOADS = set()  # checkpoint folders the chapters link as downloads/NAME.zip
 
 
 def make_downloads():
-    """downloads/NAME.zip for each linked checkpoint: the folder, with the
-    Comet 64 (machine/) beside it so its `../machine` dependency resolves.
+    """downloads/NAME.zip for each linked checkpoint: code/NAME/ with the
+    Comet 64 beside it in code/machine/ (as the Prologue shows), so its
+    `../machine` dependency resolves and several zips unzip into one place.
     Only files git tracks go in, so no build output does."""
     (OUT / "downloads").mkdir(parents=True, exist_ok=True)
     for name in sorted(DOWNLOADS):
         with zipfile.ZipFile(OUT / "downloads" / f"{name}.zip", "w", zipfile.ZIP_DEFLATED) as z:
             for folder in (name, "machine"):
-                tracked = subprocess.run(
-                    ["git", "ls-files", "-z", "--", folder], cwd=CODE, check=True, capture_output=True, text=True
-                ).stdout.split("\0")
-                if not any(tracked):
+                listed = subprocess.run(
+                    ["git", "ls-files", "-z", "--", folder], cwd=CODE, capture_output=True, text=True
+                )
+                if listed.returncode != 0:
+                    sys.exit(f"downloads/{name}.zip needs a git checkout (git ls-files: {listed.stderr.strip()})")
+                # A tracked file deleted locally (not yet committed) is skipped.
+                tracked = [rel for rel in listed.stdout.split("\0") if rel and (CODE / rel).is_file()]
+                if not tracked:
                     sys.exit(f"downloads/{name}.zip: site/code/{folder}/ has no tracked files")
-                for rel in filter(None, tracked):
-                    z.write(CODE / rel, rel)
+                for rel in tracked:
+                    z.write(CODE / rel, f"code/{rel}")
 
 
 def build_wasm(name):

@@ -86,7 +86,8 @@ power.addEventListener("click", async () => {
     status.textContent = "Running. Click the screen if the keys stop answering.";
   } catch (err) {
     power.disabled = false;
-    status.textContent = "The game didn't load. Reload the page and try again.";
+    // startComet's own message names what failed; keep it if it set one.
+    if (status.textContent === "Powering on…") status.textContent = "The game didn't load. Reload the page and try again.";
     console.error(err);
   }
 });

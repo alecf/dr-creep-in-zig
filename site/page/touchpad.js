@@ -68,6 +68,7 @@ function holdButton(el, target, k) {
   el.addEventListener("pointerup", release);
   el.addEventListener("pointercancel", release);
   el.addEventListener("lostpointercapture", release);
+  el.addEventListener("pointerleave", release); // if capture failed and the finger slid off
   el.addEventListener("contextmenu", (e) => e.preventDefault());
 }
 
@@ -117,6 +118,7 @@ export function mountTouchpad(container, target, extras = []) {
   const lift = (e) => { if (e.pointerId === finger) { finger = null; setHeld(new Set()); } };
   pad.addEventListener("pointerup", lift);
   pad.addEventListener("pointercancel", lift);
+  pad.addEventListener("lostpointercapture", lift);
   pad.addEventListener("contextmenu", (e) => e.preventDefault());
 
   const buttons = document.createElement("div");
