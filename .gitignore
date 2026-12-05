@@ -22,3 +22,9 @@ web/creep.wasm
 web/extracted
 web/chargen.bin
 frames/
+
+# Generated from your own disk by tools/disassemble.sh; not distributed
+# (it is the copyrighted engine, as assembly). annotations.json is ours.
+disasm/*.s
+disasm/object.json
+disasm/creepload.json

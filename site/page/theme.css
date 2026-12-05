@@ -68,3 +68,22 @@ a:focus-visible, button:focus-visible, summary:focus-visible, canvas:focus-visib
 .site-nav { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 400 .72rem/1.2 var(--display); letter-spacing: .1em; text-transform: uppercase; }
 .site-nav a { color: var(--ink-soft); text-decoration: none; }
 .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--accent); }
+
+/* On-screen joystick (touchpad.js): only on touch screens. */
+.touch { display: none; justify-content: space-between; align-items: center; gap: 16px; padding: 4px 2px; user-select: none; -webkit-user-select: none; touch-action: none; -webkit-touch-callout: none; }
+@media (pointer: coarse) { .touch { display: flex; } }
+.touched .touch { display: flex; }
+.touch-stick { flex: none; position: relative; width: 136px; height: 136px; border-radius: 50%; background: var(--code-bg); box-shadow: inset 0 0 0 2px var(--rule); touch-action: none; }
+.touch-arrow { position: absolute; width: 0; height: 0; border: 16px solid transparent; opacity: .55; }
+.touch-arrow.on { opacity: 1; }
+.touch-arrow.up { left: 52px; top: 8px; border-bottom: 22px solid var(--accent); border-top-width: 0; }
+.touch-arrow.down { left: 52px; bottom: 8px; border-top: 22px solid var(--accent); border-bottom-width: 0; }
+.touch-arrow.left { top: 52px; left: 8px; border-right: 22px solid var(--accent); border-left-width: 0; }
+.touch-arrow.right { top: 52px; right: 8px; border-left: 22px solid var(--accent); border-right-width: 0; }
+.touch-buttons { display: flex; align-items: center; gap: 12px; }
+.touch-extras { display: flex; flex-direction: column; gap: 8px; }
+.touch button { touch-action: none; border: 0; cursor: pointer; font: 400 .85rem/1 var(--display); letter-spacing: .08em; }
+.touch-fire { flex: none; width: 88px; height: 88px; border-radius: 50%; color: #352879; background: #b8c76f; box-shadow: 0 5px 0 #6f4f25; }
+.touch-small { padding: 10px 10px 8px; font-size: .72rem !important; border-radius: 8px; color: var(--ink); background: var(--code-bg); box-shadow: 0 0 0 1px var(--rule); }
+.touch button.on { transform: translateY(3px); box-shadow: 0 2px 0 #6f4f25; }
+.touch-small.on { box-shadow: 0 0 0 2px var(--accent); }

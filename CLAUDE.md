@@ -6,7 +6,8 @@ knowledge for working in this repo.
 ## Build & verify
 
 ```
-zig build                 # builds creep-headless (Zig 0.16.x required)
+zig build                 # builds everything incl. the sokol app (Zig 0.16.x required;
+                          #   on Linux needs X11/GL headers: use `zig build headless`)
 zig build test            # core unit tests (CPU semantics, banking)
 ./tools/disassemble.sh    # regenerate disasm/ from extracted/ (idempotent)
 ```
@@ -68,11 +69,23 @@ fire → fire (exit menu / start) → fire on castle map → walk left.
 | $B800 | per-castle save data (y files) |
 | $CC00 / $E000 | game screen RAM / bitmap (VIC bank 3) |
 
+## Pull requests
+
+- **Every PR gets a `/code-review` before it's merged.** Run it on the
+  PR's diff once the PR is open (and again after substantial new
+  pushes), fix or answer each finding, and say in the PR that the review
+  ran and what came of it. A PR without one isn't ready to merge.
+- CI (`.github/workflows/pages.yml`) runs `zig build test` and the full
+  site build on every PR; it must be green too.
+
 ## Working style for this repo
 
 - The disassembly is *generated* — never hand-edit `disasm/object.s`; fix
   `tools/dis6502.py`, `disasm/annotations.json`, or `tools/disassemble.sh`
-  and regenerate.
+  and regenerate. The generated files (`disasm/*.s`, `object.json`,
+  `creepload.json`) are gitignored and must never be committed: they are
+  the copyrighted engine. Only `annotations.json` is ours. The same goes
+  for anything from `extracted/`, `roms/` or frame dumps of the original.
 - When identifying a routine, cross-reference
   `reference/segrax-DrCreep/src/creep.cpp` (clone it if missing:
   `git clone https://github.com/segrax/DrCreep reference/segrax-DrCreep`).
