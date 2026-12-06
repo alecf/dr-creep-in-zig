@@ -1,20 +1,23 @@
 # Builds the project site (homepage, tutorial, playable game) and deploys
 # it to GitHub Pages. Requires Settings → Pages → Source: "GitHub Actions".
+# Pull requests run the build and the core tests, so a broken site shows
+# up before merging; only a push to main deploys.
 name: Pages
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  # One deploy at a time; each PR's builds cancel only that PR's older ones.
+  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.event.number) || 'pages' }}
+  # A newer PR push replaces an older build; a deploy to main runs to the end.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -28,13 +31,19 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install markdown pygments
+      - run: zig build test
       - run: site/build-pages.sh _site
-      - uses: actions/upload-pages-artifact@v3
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
+    permissions:
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: github-pages

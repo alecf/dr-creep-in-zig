@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Castles of Dr. Creep in Zig</title>
-<meta name="description" content="Decompiling the 1984 Commodore 64 game The Castles of Dr. Creep into Zig, plus a tutorial that builds the game from scratch.">
+<meta name="description" content="The 1984 Commodore 64 game The Castles of Dr. Creep, running on a C64 emulator written in Zig, plus a tutorial that rebuilds the game from scratch in Zig. Play it in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -22,6 +22,11 @@
 .door img { width: 100%; aspect-ratio: 384 / 272; object-fit: cover; image-rendering: pixelated; border-radius: 8px; background: #352879; }
 .door h2 { margin: 0; font: 400 1.5rem/1.1 var(--display); color: var(--accent); }
 .door p { margin: 0; color: var(--ink-soft); }
+.cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 6px; }
+.cta .power { position: static; display: inline-block; text-decoration: none; font-size: 1.1rem; padding: 16px 26px 14px; }
+.cta .alt { font: .9rem/1.4 var(--mono); }
+.halves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 8px 28px; margin: 0; padding: 0; list-style: none; }
+.halves li { max-width: none; margin: 0 !important; }
 .door .go { margin-top: auto; font: 400 .85rem/1 var(--display); letter-spacing: .06em; color: var(--accent); }
 section h2 { font: 400 1.55rem/1.15 var(--display); margin: 0 0 12px; }
 section p, section li { max-width: 68ch; }
@@ -33,14 +38,22 @@ footer { font: .8rem/1.6 var(--mono); color: var(--ink-soft); border-top: 1px so
 <body>
 <div class="page">
   <div class="top">
-    <nav class="site-nav" aria-label="Site"><a href="./" aria-current="page">Home</a><a href="tutorial/">Tutorial</a><a href="game/">Play Dr. Creep</a></nav>
+    <nav class="site-nav" aria-label="Site"><a href="./" aria-current="page">Home</a><a href="tutorial/">Tutorial</a><a href="play/">Play</a><a href="game/">Play the 1984 disk</a></nav>
     <nav class="site-nav"><a href="https://github.com/alecf/dr-creep-in-zig">Source on GitHub</a></nav>
   </div>
 
   <header class="hero">
     <span class="brand-top">The Castles of</span>
     <h1>Dr. Creep <small>taken apart and rebuilt in Zig</small></h1>
-    <p class="lede">An art project in software archaeology: the original 1984 Commodore 64 disk of <em>The Castles of Dr. Creep</em> (Ed Hobbs, Broderbund), pulled apart byte by byte and rebuilt in Zig. Disk image becomes 6502 assembly, then annotated assembly, then code that runs natively and in your browser.</p>
+    <p class="lede">An art project in software archaeology: the 1984 Commodore 64 game <em>The Castles of Dr. Creep</em> (Ed Hobbs, Broderbund), taken apart byte by byte, and rebuilt in Zig. It has two halves:</p>
+    <ul class="halves">
+      <li><strong>The original, on a Zig emulator.</strong> The unmodified 1984 game runs on a C64 emulator written from scratch in Zig, in your browser or natively. The emulator can swap the game's routines for Zig one at a time, but that port hasn't started yet: the game's own code is still 6502.</li>
+      <li><strong>A remake, all in Zig.</strong> The tutorial rebuilds the game from an empty file, every line in Zig, with its own castle, art and music. Its finished game, the Training Castle, plays right here.</li>
+    </ul>
+    <div class="cta">
+      <a class="power" href="play/">Play now</a>
+      <span class="alt">The Training Castle, in your browser, nothing to download.<br>Own the 1984 disk? <a href="game/">Play the original</a>.</span>
+    </div>
   </header>
 
   <div class="doors">
@@ -52,9 +65,9 @@ footer { font: .8rem/1.6 var(--mono); color: var(--ink-soft); border-top: 1px so
     </a>
     <a class="door" href="game/">
       <img src="tutorial/images/02-title.png" alt="A title screen in the style of The Castles of Dr. Creep" loading="lazy">
-      <h2>Play Dr. Creep</h2>
-      <p>The original game, unmodified, running on this project's from-scratch C64 emulation core compiled to WebAssembly. The game data is copyrighted, so you bring your own disk image; it never leaves your browser.</p>
-      <span class="go">Power on →</span>
+      <h2>Play the 1984 disk</h2>
+      <p>The original game, unmodified, running on this project's from-scratch C64 emulator compiled to WebAssembly. The game is still under copyright, so you bring your own <code>.d64</code> disk image; it never leaves your browser. No sound yet.</p>
+      <span class="go">Insert disk →</span>
     </a>
   </div>
 
@@ -63,7 +76,7 @@ footer { font: .8rem/1.6 var(--mono); color: var(--ink-soft); border-top: 1px so
     <ol>
       <li><strong>Extract.</strong> A 1541 filesystem parser reads the 31 files off the disk: the 28 KB engine, a boot loader, a title bitmap, nine music files, and the level data and save files for each castle.</li>
       <li><strong>Disassemble.</strong> A recursive-descent tracer proves which bytes are code instead of guessing. Routines are named by cross-referencing Robert Crossfield's <a href="https://github.com/segrax/DrCreep">2010 C++ reverse-engineering</a> of the same binary.</li>
-      <li><strong>Run, then lift.</strong> A C64 machine model in Zig (6502, VIC-II, SID, CIAs) runs the original engine. A <em>lift table</em> lets native Zig functions take over 6502 routines one at a time, each one testable against the original, until the whole engine is Zig.</li>
+      <li><strong>Run, then lift.</strong> A C64 machine model in Zig (6502, VIC-II, CIAs, and the SID's registers; no sound yet) runs the original engine. A <em>lift table</em> lets native Zig functions take over 6502 routines one at a time, each one testable against the original. Today it stands in for the disk drive; lifting the game's own routines is the next milestone.</li>
     </ol>
   </section>
 
@@ -77,7 +90,7 @@ footer { font: .8rem/1.6 var(--mono); color: var(--ink-soft); border-top: 1px so
     </ul>
   </section>
 
-  <footer>The Castles of Dr. Creep © 1984 Broderbund Software, by Ed Hobbs. This site distributes no original game data.</footer>
+  <footer>The Castles of Dr. Creep © 1984 Broderbund Software, by Ed Hobbs. This is an unofficial fan project; it distributes no original game code or data.</footer>
 </div>
 </body>
 </html>
