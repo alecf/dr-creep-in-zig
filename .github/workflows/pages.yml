@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install markdown pygments
+      - run: pip install -r site/requirements.txt
       - run: zig build test
       - run: site/build-pages.sh _site
       - if: github.event_name != 'pull_request'

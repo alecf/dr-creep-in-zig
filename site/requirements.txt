@@ -1,0 +1,4 @@
+# Python packages for site/build.py (installed by .github/workflows/pages.yml;
+# kept up to date by Dependabot).
+markdown==3.11.4
+pygments==2.21.0

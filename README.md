@@ -40,7 +40,8 @@ has sound.
 Training Castle at `/play/`, the tutorial from `site/` at `/tutorial/`,
 and the original game at `/game/`, where players load their own `.d64`
 in the browser. `.github/workflows/pages.yml` deploys it on every push
-to `main`. It needs Zig 0.16 and `pip install markdown pygments`.
+to `main`. It needs Zig 0.16, Python 3.11+ and
+`pip install -r site/requirements.txt`.
 
 ## Building
 
