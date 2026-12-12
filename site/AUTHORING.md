@@ -259,7 +259,7 @@ site/
   Boss Battle box, with the expected result). Writers must actually run
   these and inspect the frames: convert a PPM to PNG for viewing with
   Python, or read pixels in a test.
-- **Zig 0.16.** See `CLAUDE.md` for gotchas (`.empty` ArrayList, `std.Io`,
+- **Zig 0.16.** See `AGENTS.md` for gotchas (`.empty` ArrayList, `std.Io`,
   `std.process.Init`). Code style: idiomatic Zig, small files per
   subsystem (`video.zig`, `castle.zig`, `actors.zig`…). Comments explain
   *why*, not what. Hex for addresses (`0xCC00`), with a named constant

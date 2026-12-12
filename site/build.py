@@ -5,7 +5,7 @@ Renders site/chapters/*.md (front matter, ::: box directives, ```zig
 listings) and the Comet 64 reference card into one page with a view per
 chapter, builds every checkpoint's browser build, and copies the images.
 
-    python3 site/build.py            # needs: pip install markdown pygments
+    python3 site/build.py            # needs: pip install -r site/requirements.txt
     python3 site/build.py --no-wasm  # reuse existing web/game.wasm files
 
 Author tooling: nothing here is reader-facing except its output.

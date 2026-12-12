@@ -1,0 +1,26 @@
+# Keeps dependencies current. Ecosystems in this repository:
+#   - github-actions: .github/workflows/*.yml
+#   - pip: site/requirements.txt (the site builder's packages)
+# The Zig packages in build.zig.zon files are not covered: Dependabot has no
+# Zig ecosystem. zig-pkg/ is a vendored third-party tree and is not ours to bump.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: pip
+    directory: /site
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      pip-minor-and-patch:
+        update-types: [minor, patch]

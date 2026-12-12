@@ -7,7 +7,7 @@
 #   /tutorial/   the tutorial            (site/build.py)
 #   /game/       the real game, as wasm  (web/ + site/game/)
 #
-# Needs zig 0.16 and `pip install markdown pygments`. The game page ships no
+# Needs zig 0.16, Python 3.11+ and `pip install -r site/requirements.txt`. The game page ships no
 # game data: players load their own .d64 in the browser.
 set -euo pipefail
 cd "$(dirname "$0")/.."
